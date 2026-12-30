@@ -1,4 +1,4 @@
-# Whisper Cards (500 Lá Thông Điệp)
+# Whisper Cards (1500 Lá Thông Điệp)
 
 An interactive, single-file Noir & Warm Gold oracle message cards web experience built with pure HTML, CSS, and JavaScript (plus synthesized Web Audio API sound effects).
 
