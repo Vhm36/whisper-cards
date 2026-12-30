@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a0806">
+  <title>500 Lá Thông Điệp — Hiệu Ứng Noir & Vàng Ánh Kim</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #e5bd68;
+      --gold-bright: #ffe8a3;
+      --gold-dark: #8c6323;
+      --ink: #0a0806;
+      --cream: #f7f0df;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background: radial-gradient(ellipse at 50% 0%, #2a1d11 0%, #0d0a07 55%, #030202 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Canvas cho hiệu ứng sao và bụi vàng rơi */
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
+      min-height: 100vh;
+      padding: clamp(16px, 4vw, 36px) 14px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font: 11px 'Cinzel', serif;
+      letter-spacing: .38em;
+      color: #c9a65bcc;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(22px, 4.5vw, 36px);
+      letter-spacing: .12em;
+      color: var(--gold);
+      text-align: center;
+      margin: 8px 0 6px;
+      text-shadow: 0 0 20px #e5bd6844;
+    }
+    .sub {
+      color: #e9d9b5b0;
+      font-size: clamp(15px, 2.8vw, 19px);
+      text-align: center;
+      margin: 0 0 18px;
+      font-style: italic;
+    }
+
+    .panel {
+      width: 100%;
+      padding: clamp(14px, 3.5vw, 28px);
+      border: 1px solid #c49a4a38;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(23, 18, 14, 0.85), rgba(6, 5, 4, 0.92));
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(226, 184, 87, 0.15);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Khu vực sân khấu 3D */
+    .stage {
+      position: relative;
+      height: clamp(270px, 50vw, 410px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      perspective: 1400px;
+      isolation: isolate;
+      border-radius: 16px;
+    }
+
+    /* Tia sáng dọc từ trên chiếu xuống */
+    .top-glow {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 120%;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 232, 163, 0.22) 0%, rgba(229, 189, 104, 0.05) 45%, transparent 70%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 1;
+    }
+    .stage.charge .top-glow {
+      opacity: 1;
+      animation: glowPulse 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes glowPulse {
+      from { opacity: 0.6; transform: translateX(-50%) scaleX(0.95); }
+      to { opacity: 1; transform: translateX(-50%) scaleX(1.08); }
+    }
+
+    /* Luồng đèn rọi kiểu đèn pin (Spotlight) chiếu thẳng từ trên xuống lá bài */
+    .spotlight {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(190px, 36vw, 300px);
+      height: 100%;
+      background:
+        radial-gradient(ellipse 32% 16% at 50% 4%, rgba(255, 252, 234, 0.95) 0%, rgba(255, 235, 175, 0.48) 45%, transparent 100%),
+        linear-gradient(180deg, rgba(255, 248, 214, 0.05) 0%, rgba(255, 248, 214, 0.68) 10%, rgba(235, 198, 114, 0.3) 52%, rgba(229, 189, 104, 0.04) 88%, transparent 100%);
+      clip-path: polygon(42% 0%, 58% 0%, 96% 100%, 4% 100%);
+      filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.24s ease, left 0.22s cubic-bezier(.22,.8,.2,1), width 0.28s ease;
+      mix-blend-mode: screen;
+    }
+    .spotlight.on {
+      opacity: 0.92;
+      animation: spotFlicker 2.2s ease-in-out infinite alternate;
+    }
+    .spotlight.burst {
+      opacity: 1;
+      width: clamp(220px, 42vw, 340px);
+      background:
+        radial-gradient(ellipse 40% 20% at 50% 4%, rgba(255, 254, 244, 1) 0%, rgba(255, 238, 184, 0.72) 50%, transparent 100%),
+        linear-gradient(180deg, rgba(255, 250, 224, 0.12) 0%, rgba(255, 248, 214, 0.9) 12%, rgba(242, 206, 124, 0.42) 55%, rgba(229, 189, 104, 0.06) 92%, transparent 100%);
+      filter: blur(6px);
+    }
+    @keyframes spotFlicker {
+      from { opacity: 0.84; transform: translateX(-50%) scaleX(0.98); }
+      to { opacity: 1; transform: translateX(-50%) scaleX(1.03); }
+    }
+    .spot-halo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: clamp(240px, 40vw, 380px);
+      height: clamp(260px, 46vw, 400px);
+      transform: translate(-50%, -50%) scale(0.78);
+      background: radial-gradient(closest-side, rgba(255, 248, 214, 0.72) 0%, rgba(235, 198, 114, 0.3) 45%, transparent 100%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(.22,.8,.2,1), left 0.22s cubic-bezier(.22,.8,.2,1);
+    }
+    .spot-halo.on {
+      opacity: 0.55;
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+    .spot-halo.burst {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+    .deck {
+      position: absolute;
+      width: clamp(78px, 21vw, 146px);
+      aspect-ratio: 2/3;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+      transform-style: preserve-3d;
+      transition: opacity 0.35s ease;
+    }
+    .deck.show { opacity: 1; }
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 45%, #3d2c19, #120d09 75%);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85), inset 0 0 12px rgba(229,189,104,0.2);
+    }
+    .deck-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid #d5ad5c77;
+      border-radius: 7px;
+      background: repeating-linear-gradient(45deg, rgba(229,189,104,0.06) 0 1px, transparent 1px 7px);
+    }
+    .deck-card:nth-child(1) { transform: translate(-18px, 6px) rotate(-14deg) translateZ(-20px); }
+    .deck-card:nth-child(2) { transform: translate(18px, 4px) rotate(12deg) translateZ(-10px); }
+    .deck-card:nth-child(3) { transform: translate(-8px, -2px) rotate(-5deg) translateZ(-4px); }
+    .deck-card:nth-child(4) {
+      display: grid;
+      place-items: center;
+      font: clamp(28px, 6vw, 44px) 'Cinzel', serif;
+      color: var(--gold);
+      text-shadow: 0 0 15px var(--gold);
+      transform: translateZ(10px);
+    }
+
+    .deck.shuffling .deck-card:nth-child(1) { animation: shuf1 0.28s ease-in-out infinite alternate; }
+    .deck.shuffling .deck-card:nth-child(2) { animation: shuf2 0.28s ease-in-out infinite alternate; }
+    .deck.shuffling .deck-card:nth-child(3) { animation: shuf3 0.22s ease-in-out infinite alternate; }
+    .deck.shuffling .deck-card:nth-child(4) { animation: shuf4 0.35s ease-in-out infinite alternate; }
+
+    @keyframes shuf1 {
+      from { transform: translate(-38px, 8px) rotate(-18deg) translateZ(-25px); }
+      to { transform: translate(15px, -4px) rotate(6deg) translateZ(-5px); }
+    }
+    @keyframes shuf2 {
+      from { transform: translate(38px, 6px) rotate(16deg) translateZ(-15px); }
+      to { transform: translate(-18px, -6px) rotate(-8deg) translateZ(5px); }
+    }
+    @keyframes shuf3 {
+      from { transform: translate(-16px, 0px) rotate(-8deg) translateZ(-2px); }
+      to { transform: translate(20px, -2px) rotate(8deg) translateZ(8px); }
+    }
+    @keyframes shuf4 {
+      from { transform: scale(1) rotateY(-8deg) translateZ(12px); }
+      to { transform: scale(1.04) rotateY(8deg) translateZ(20px); }
+    }
+
+    /* Hàng 5 lá bài */
+    .cards {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(6px, 2vw, 18px);
+      transform-style: preserve-3d;
+      z-index: 3;
+    }
+
+    .slot {
+      position: relative;
+      width: clamp(56px, 16.5vw, 134px);
+      aspect-ratio: 2/3;
+      flex: 0 1 134px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(.22,.8,.2,1), filter 0.5s, opacity 0.55s;
+      opacity: 0;
+      transform: translateY(30px) scale(0.85);
+    }
+    .slot.dealt {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .cards.has-hover .slot.pickable:not(.hovered) {
+      opacity: 0.52;
+      filter: brightness(0.72);
+    }
+    .slot.pickable.hovered,
+    .slot.pickable:hover,
+    .slot.pickable:focus-visible {
+      opacity: 1;
+      z-index: 8;
+      transform: translateY(-14px) scale(1.07);
+      outline: none;
+    }
+    .slot.pickable.hovered .face,
+    .slot.pickable:hover .face,
+    .slot.pickable:focus-visible .face {
+      border-color: #fff6d1;
+      box-shadow: 0 0 28px rgba(255, 232, 163, 0.78), inset 0 0 22px rgba(255, 232, 163, 0.38);
+    }
+    /* Hiệu ứng làm mờ và đẩy lùi các lá không được chọn */
+    .slot.dimmed {
+      opacity: 0.22;
+      filter: blur(1.5px) grayscale(0.4);
+      transform: scale(0.88) translateZ(-60px) rotateY(18deg);
+      pointer-events: none;
+    }
+    /* Hiệu ứng lá bài được bấm chọn phát sáng rực rỡ và nổi bật */
+    .slot.selected {
+      opacity: 1;
+      z-index: 10;
+      transform: translateY(-14px) scale(1.14);
+      animation: floatCard 2.6s 0.55s ease-in-out infinite alternate;
+    }
+    .slot.selected .face {
+      border-color: #fffbe8;
+      box-shadow: 0 0 24px rgba(255, 236, 175, 0.95), inset 0 0 28px rgba(255, 244, 196, 0.62);
+    }
+    @keyframes floatCard {
+      from { transform: translateY(-14px) scale(1.14); }
+      to { transform: translateY(-22px) scale(1.16); }
+    }
+
+    .inner {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(.2,.75,.2,1);
+    }
+    .inner.flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: clamp(7px, 1.6vw, 13px);
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1.5px solid #d8b45daa;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+    }
+    .back {
+      background: radial-gradient(circle at 50% 45%, #49351e, #15100c 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .back::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid #d5ad5c66;
+      border-radius: 6px;
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 7px);
+    }
+    .back::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 245, 204, 0.36) 0%, rgba(229, 189, 104, 0.1) 42%, transparent 72%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .slot.hovered .back::after {
+      opacity: 1;
+    }
+    .slot.selected .back::after {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(255, 250, 224, 0.52) 0%, rgba(255, 224, 138, 0.22) 55%, rgba(229, 189, 104, 0.08) 100%);
+    }
+    .back-mark {
+      position: relative;
+      text-align: center;
+      color: var(--gold);
+      font: clamp(18px, 4vw, 34px) 'Cinzel', serif;
+    }
+    .back-mark small {
+      display: block;
+      font-size: clamp(6px, 1vw, 9px);
+      letter-spacing: .16em;
+      margin-top: 6px;
+      opacity: 0.8;
+    }
+
+    .front {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #3a2a19, #0e0b08 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(5px, 1.5vw, 12px);
+    }
+    .front::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid #d8b45d88;
+      border-radius: 6px;
+    }
+    .front .num {
+      font: clamp(7px, 1.2vw, 10px) 'Cinzel', serif;
+      color: #d6b66fbb;
+      position: relative;
+    }
+    .front .symbol {
+      font-size: clamp(18px, 4vw, 32px);
+      color: var(--gold-bright);
+      position: relative;
+      margin: clamp(4px, 1.2vw, 10px) 0;
+      text-shadow: 0 0 10px rgba(229,189,104,0.6);
+    }
+    .front .name {
+      font: clamp(8px, 1.35vw, 13px) 'Cinzel', serif;
+      color: #f4d58c;
+      position: relative;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    /* Viền sáng chạy khi tia quét đi qua */
+    .slot.scan-hit .face {
+      border-color: #fff6d1;
+      box-shadow: 0 0 28px rgba(255, 232, 163, 0.9), inset 0 0 14px rgba(255, 232, 163, 0.4);
+    }
+
+    /* Tia sáng quét ngang sân khấu */
+    .beam {
+      position: absolute;
+      z-index: 6;
+      top: 0;
+      bottom: 0;
+      left: -25%;
+      width: 22%;
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(232,198,107,0.12) 20%, rgba(255,233,167,0.85) 48%, #fffbe8 50%, rgba(232,198,107,0.35) 54%, transparent);
+      filter: blur(2px);
+      mix-blend-mode: screen;
+    }
+    .beam.go {
+      opacity: 1;
+      animation: sweepBeam 3.2s cubic-bezier(.45, 0, .55, 1) forwards;
+    }
+    @keyframes sweepBeam {
+      0% { left: -24%; opacity: 0; }
+      8% { opacity: 1; }
+      45% { left: 102%; opacity: 1; }
+      55% { left: 102%; opacity: 1; }
+      92% { left: -24%; opacity: 1; }
+      100% { left: -24%; opacity: 0; }
+    }
+
+    .status {
+      min-height: 28px;
+      text-align: center;
+      color: #f0dfbdcc;
+      font-size: clamp(15px, 2.8vw, 19px);
+      margin: 14px 0 16px;
+      letter-spacing: 0.02em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      font: 11px 'Cinzel', serif;
+      letter-spacing: .12em;
+      padding: 13px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      touch-action: manipulation;
+    }
+    .btn-primary {
+      border: 1px solid #f5da94;
+      background: linear-gradient(135deg, #f5da94, #b5802e);
+      color: #171006;
+      box-shadow: 0 5px 22px rgba(213, 173, 92, 0.25);
+    }
+    .btn-secondary {
+      border: 1px solid #c49a4a88;
+      background: rgba(255, 255, 255, 0.05);
+      color: #efd18a;
+    }
+    .btn-sound {
+      border: 1px solid #c49a4a55;
+      background: rgba(0, 0, 0, 0.3);
+      color: #d6b66f;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+
+    /* Hộp hiển thị thông điệp nổi hẳn lên giữa màn hình */
+    .result-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 2, 2, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    .result-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .result-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -44%) scale(0.85);
+      width: min(92vw, 540px);
+      z-index: 100;
+      padding: clamp(24px, 5vw, 36px) clamp(18px, 4vw, 28px);
+      border-radius: 20px;
+      border: 1.5px solid #e5bd68cc;
+      background: linear-gradient(160deg, rgba(35, 25, 16, 0.98), rgba(10, 8, 6, 0.99));
+      box-shadow: 0 0 60px rgba(229, 189, 104, 0.32), 0 25px 70px rgba(0, 0, 0, 0.95), inset 0 0 24px rgba(229, 189, 104, 0.12);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.65s cubic-bezier(.16, 1, .3, 1), opacity 0.5s ease;
+    }
+    .result-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .result-title {
+      font: clamp(20px, 4.2vw, 30px) 'Cinzel', serif;
+      color: var(--gold-bright);
+      margin: 10px 0 14px;
+      text-shadow: 0 0 18px rgba(229, 189, 104, 0.5);
+    }
+    .result-message {
+      font-size: clamp(19px, 3.8vw, 24px);
+      line-height: 1.55;
+      color: #f9f2e3;
+      margin: 0 0 20px;
+    }
+    .result-close-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .hint {
+      text-align: center;
+      color: #c6ae7b88;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    /* Nhãn chủ đề đang xem trên sân khấu */
+    .topic-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+      min-height: 28px;
+    }
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid #c49a4a66;
+      background: rgba(229, 189, 104, 0.08);
+      color: var(--gold-bright);
+      font: 11px 'Cinzel', serif;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .topic-pill.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bước thầm niệm giữa sân khấu */
+    .meditate {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    .meditate.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .meditate-orb {
+      position: relative;
+      width: clamp(84px, 18vw, 114px);
+      height: clamp(84px, 18vw, 114px);
+      border-radius: 50%;
+      border: 1px solid #e5bd68aa;
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font: clamp(26px, 5vw, 36px) 'Cinzel', serif;
+      background: radial-gradient(circle, rgba(229, 189, 104, 0.24), rgba(229, 189, 104, 0.03) 68%, transparent);
+      box-shadow: 0 0 36px rgba(229, 189, 104, 0.3);
+      animation: breatheOrb 3.2s ease-in-out infinite;
+    }
+    .meditate-orb::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1px solid #e5bd6844;
+      animation: breatheRing 3.2s ease-in-out infinite;
+    }
+    @keyframes breatheOrb {
+      0%, 100% { transform: scale(0.94); box-shadow: 0 0 22px rgba(229, 189, 104, 0.22); }
+      50% { transform: scale(1.08); box-shadow: 0 0 44px rgba(255, 232, 163, 0.52); }
+    }
+    @keyframes breatheRing {
+      0%, 100% { transform: scale(0.92); opacity: 0.3; }
+      50% { transform: scale(1.16); opacity: 0.85; }
+    }
+    .meditate-title {
+      font: clamp(14px, 2.8vw, 18px) 'Cinzel', serif;
+      letter-spacing: .18em;
+      color: var(--gold);
+      margin: 18px 0 6px;
+      text-transform: uppercase;
+    }
+    .meditate-guide {
+      max-width: 440px;
+      margin: 0 0 14px;
+      font-size: clamp(16px, 3vw, 20px);
+      line-height: 1.45;
+      color: #f4e6c8e0;
+      font-style: italic;
+    }
+    .meditate-bar {
+      width: min(220px, 65%);
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(229, 189, 104, 0.16);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .meditate-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #b5802e, #ffe8a3);
+      transition: width 0.15s linear;
+    }
+    .meditate-skip {
+      background: transparent;
+      border: 1px solid #c49a4a55;
+      color: #e5bd68cc;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font: 10px 'Cinzel', serif;
+      letter-spacing: .14em;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .meditate-skip:hover {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    /* Bảng chọn chủ đề trước khi bốc bài */
+    .topic-modal {
+      width: min(92vw, 560px);
+    }
+    .topic-sub {
+      color: #e9d9b5c4;
+      font-size: clamp(16px, 3vw, 19px);
+      font-style: italic;
+      margin: 0 0 18px;
+    }
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .topic-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: clamp(14px, 3vw, 20px) 12px;
+      border-radius: 16px;
+      border: 1px solid #c49a4a55;
+      background: linear-gradient(155deg, rgba(46, 33, 20, 0.72), rgba(14, 10, 7, 0.92));
+      color: var(--cream);
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      touch-action: manipulation;
+    }
+    .topic-choice:hover,
+    .topic-choice:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 8px 26px rgba(229, 189, 104, 0.26), inset 0 0 14px rgba(229, 189, 104, 0.12);
+      outline: none;
+    }
+    .topic-choice.active {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 22px rgba(229, 189, 104, 0.35);
+    }
+    .topic-icon {
+      font-size: clamp(22px, 4.5vw, 30px);
+      color: var(--gold-bright);
+      text-shadow: 0 0 12px rgba(229, 189, 104, 0.5);
+    }
+    .topic-name {
+      font: clamp(13px, 2.4vw, 16px) 'Cinzel', serif;
+      letter-spacing: .12em;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .topic-desc {
+      font-size: clamp(13px, 2.2vw, 15px);
+      color: #e9d9b5a6;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 480px) {
+      .cards { gap: 4px; }
+      .slot { width: 17.8vw; flex-basis: 17.8vw; }
+      .panel { padding: 14px 8px; }
+      .topic-grid { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <main class="app">
+    <div class="eyebrow">✦ A Quiet Moment With The Universe ✦</div>
+    <h1>500 LÁ THÔNG ĐIỆP</h1>
+    <p class="sub">Xào bộ bài · Bụi vàng rơi · Ánh sáng chọn một thông điệp</p>
+
+    <section class="panel">
+      <div class="topic-bar">
+        <span class="topic-pill" id="topic-pill"></span>
+      </div>
+      <div class="stage" id="stage">
+        <div class="top-glow"></div>
+        <div class="spot-halo" id="spot-halo"></div>
+        <div class="spotlight" id="spotlight"></div>
+        <div class="cards" id="cards"></div>
+
+        <!-- Bước thầm niệm trước khi xào bài -->
+        <div class="meditate" id="meditate" aria-live="polite">
+          <div class="meditate-orb" id="meditate-icon">✦</div>
+          <div class="meditate-title">Thầm Niệm Tâm Ý</div>
+          <p class="meditate-guide" id="meditate-guide"></p>
+          <div class="meditate-bar"><div class="meditate-fill" id="meditate-fill"></div></div>
+          <button type="button" class="meditate-skip" id="meditate-skip">ĐÃ XONG · XÀO BÀI NGAY</button>
+        </div>
+
+        <!-- Bộ bài 3D ở trung tâm khi xào -->
+        <div class="deck" id="deck">
+          <div class="deck-card"></div>
+          <div class="deck-card"></div>
+          <div class="deck-card"></div>
+          <div class="deck-card">✦</div>
+        </div>
+      </div>
+
+      <p class="status" id="status" aria-live="polite">
+        Hãy chọn điều bạn muốn xem để thầm niệm, xào bài và tự tay bốc một lá thông điệp.
+      </p>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="draw">✦ CHỌN CHỦ ĐỀ & BỐC BÀI ✦</button>
+        <button class="btn btn-secondary" id="again" disabled>RÚT LẠI</button>
+        <button class="btn btn-sound" id="soundToggle" title="Bật/Tắt âm thanh">🔊 ÂM THANH: BẬT</button>
+      </div>
+    </section>
+
+    <div class="hint">DARK NOIR · WARM GOLD · HIỆU ỨNG ÂM THANH TỔNG HỢP</div>
+  </main>
+
+  <!-- Bảng hỏi người xem muốn xem gì trước khi bốc bài -->
+  <div class="result-backdrop" id="topic-backdrop"></div>
+  <div class="result-overlay topic-modal" id="topic-modal" role="dialog" aria-modal="true" aria-labelledby="topic-modal-title">
+    <div class="eyebrow">✦ Bước 1 · Chọn Lĩnh Vực ✦</div>
+    <div class="result-title" id="topic-modal-title">Bạn Muốn Xem Điều Gì?</div>
+    <p class="topic-sub">Bấm chọn 1 chủ đề để bắt đầu thầm niệm, xào bài và tự bốc lá dành riêng cho bạn.</p>
+    <div class="topic-grid" id="topic-grid"></div>
+    <div class="result-close-row">
+      <button type="button" class="btn btn-secondary" id="topic-close">ĐỂ SAU</button>
+    </div>
+  </div>
+
+  <!-- Nền tối và Hộp thông điệp nổi lên giữa màn hình -->
+  <div class="result-backdrop" id="result-backdrop"></div>
+  <div class="result-overlay" id="result">
+    <div class="eyebrow" id="result-eyebrow">✦ Lá bài dành cho bạn ✦</div>
+    <div class="result-title" id="result-title"></div>
+    <p class="result-message" id="result-message"></p>
+    <p class="hint">Hãy xem đây là lời gợi mở để suy ngẫm và tìm thấy sự bình yên.</p>
+    <div class="result-close-row">
+      <button class="btn btn-primary" id="modal-again">✦ RÚT LÁ KHÁC ✦</button>
+      <button class="btn btn-secondary" id="modal-close">ĐÓNG</button>
+    </div>
+  </div>
+
+  <script>
+    // Khởi tạo 500 lá thông điệp chia theo 4 chủ đề (125 lá / chủ đề)
+    const TOPICS = [
+      {
+        id: 'tinh-yeu',
+        label: 'Tình yêu',
+        icon: '♡',
+        desc: 'Tình cảm · Kết nối · Nhân duyên',
+        guide: 'Hãy nhắm mắt vài giây và thầm niệm về người ấy hoặc chuyện tình cảm bạn đang trăn trở…',
+        themes: [
+          ['Mở lòng', 'Cho phép bản thân đón nhận sự quan tâm một cách tự nhiên, không cần gồng mình phòng vệ.'],
+          ['Lắng nghe', 'Trong tình cảm, nghe để thấu hiểu cảm xúc của đối phương quan trọng hơn tranh luận đúng sai.'],
+          ['Chân thành', 'Một lời nói thật lòng nhưng dịu dàng sẽ giúp hai người chạm tới sự tin cậy bền lâu.'],
+          ['Ranh giới', 'Yêu thương không đồng nghĩa với đánh mất bản thân; hãy giữ ranh giới lành mạnh cho riêng mình.'],
+          ['Kiên nhẫn', 'Sự gắn bó sâu sắc cần thời gian để nảy mầm. Đừng vội kết luận khi mọi thứ mới bắt đầu.'],
+          ['Buông bỏ', 'Nếu một mối bận tâm cũ đã không còn mang lại bình yên, hãy nhẹ nhàng khép lại để bước tiếp.'],
+          ['Chữa lành', 'Trước khi chờ ai đó lấp đầy khoảng trống, hãy tự vỗ về những tổn thương bên trong bạn.'],
+          ['Tin tưởng', 'Niềm tin được nuôi dưỡng từ những hành động nhỏ, đều đặn và giữ trọn lời hứa mỗi ngày.'],
+          ['Thấu hiểu', 'Mỗi người có một cách thể hiện tình cảm khác nhau; hãy quan sát hành động thay vì chỉ đoán ý.'],
+          ['Tự tôn', 'Bạn xứng đáng được trân trọng và đối xử tử tế, bắt đầu từ cách bạn yêu thương chính mình.'],
+          ['Hòa giải', 'Một cái nhìn bao dung và câu hỏi thăm đúng lúc có thể làm tan chảy hiểu lầm bấy lâu.'],
+          ['Hiện diện', 'Dành trọn sự chú ý khi ở bên nhau có giá trị hơn ngàn món quà xa hoa nhưng vội vã.'],
+          ['Tín hiệu', 'Đừng phớt lờ cảm nhận tinh tế bên trong bạn; trực giác đang nhắc bạn nhìn rõ bản chất mối quan hệ.'],
+          ['Khởi đầu mới', 'Một rung động mới hoặc một chương mới êm ả hơn đang dần hình thành khi bạn sẵn sàng.'],
+          ['Giữ lửa', 'Đừng để sự quen thuộc làm phai nhạt lời cảm ơn và những cử chỉ ân cần dành cho nhau.'],
+          ['Bao dung', 'Ai cũng có lúc vụng về; sự tha thứ có chọn lọc sẽ giúp tình cảm có cơ hội trưởng thành.'],
+          ['Rõ ràng', 'Nếu bạn cần sự cam kết hoặc một câu trả lời minh bạch, hãy hỏi thẳng bằng tâm thế bình tĩnh.'],
+          ['Đồng điệu', 'Sự bình yên khi ở cạnh một người mà không cần giả vờ chính là dấu hiệu của sự phù hợp.'],
+          ['Tự do', 'Tình yêu lành mạnh cho phép cả hai cùng phát triển thế giới riêng mà vẫn hướng về nhau.'],
+          ['Trân trọng', 'Nhìn lại những khoảnh khắc ấm áp đang có hôm nay, thay vì chỉ lo âu về điều chưa xảy ra.'],
+          ['Dịu dàng', 'Hạ giọng một chút trong lúc nóng giận có thể giữ lại điều quý giá suốt nhiều năm sau.'],
+          ['Chọn lựa', 'Mối quan hệ bền vững không tự nhiên mà có; đó là lựa chọn vun đắp của cả hai phía.'],
+          ['Khoảng lặng', 'Tạm lùi một nhịp để suy nghĩ thấu đáo sẽ tốt hơn là phản ứng vội vàng trong cảm xúc.'],
+          ['Kết nối', 'Hãy chia sẻ mong muốn thật của bạn thay vì kỳ vọng đối phương tự hiểu mọi điều.'],
+          ['Nhân duyên', 'Người phù hợp sẽ đến vào lúc bạn sống trọn vẹn và bình an nhất với chính cuộc đời mình.']
+        ]
+      },
+      {
+        id: 'tien-tai',
+        label: 'Tiền tài',
+        icon: '◈',
+        desc: 'Tài chính · Tích lũy · Thịnh vượng',
+        guide: 'Hãy hít thở chậm và thầm niệm về mục tiêu tài chính hoặc quyết định tiền bạc sắp tới…',
+        themes: [
+          ['Kế hoạch', 'Một bản ghi chép rõ thu chi trong tuần này sẽ giúp bạn nhìn thấy khoản rò rỉ đang bỏ qua.'],
+          ['Tích lũy', 'Khoản để dành dù nhỏ nhưng đều đặn sẽ tạo nên lớp đệm an tâm vững vàng theo thời gian.'],
+          ['Sáng suốt', 'Trước khi xuống tiền, hãy cho mình 24 giờ suy xét để phân biệt nhu cầu thật và cảm hứng nhất thời.'],
+          ['Cơ hội', 'Một nguồn thu hoặc hướng hợp tác mới có thể xuất hiện; hãy kiểm tra kỹ điều kiện trước khi nhận lời.'],
+          ['Kỷ luật', 'Thịnh vượng bền vững đến từ thói quen quản lý đều đặn hơn là một lần may mắn ngắn ngủi.'],
+          ['Đủ đầy', 'Biết thế nào là đủ giúp bạn làm chủ đồng tiền thay vì chạy theo sự so sánh vô tận.'],
+          ['Giá trị', 'Tiền bạc thường chảy về nơi bạn tạo ra giá trị thật; hãy nâng cấp điều bạn làm tốt nhất.'],
+          ['Dự phòng', 'Ưu tiên củng cố quỹ dự phòng trước khi nghĩ đến những bước đi mạo hiểm quá sức.'],
+          ['Minh bạch', 'Rõ ràng về con số và thỏa thuận ngay từ đầu sẽ bảo vệ cả tài sản lẫn mối quan hệ của bạn.'],
+          ['Đầu tư', 'Khoản đầu tư sinh lời chắc chắn nhất lúc này là tri thức, kỹ năng và uy tín cá nhân.'],
+          ['Giới hạn', 'Biết nói không với những lời mời gọi lợi nhuận quá cao nhưng thiếu cơ sở là cách giữ tiền khôn ngoan.'],
+          ['Kiên trì', 'Thành quả tài chính lớn hiếm khi đến sau một đêm; hãy tin vào sức mạnh của tích tiểu thành đại.'],
+          ['Cân bằng', 'Kiếm tiền để sống tốt hơn, đừng để áp lực con số lấy mất sự bình yên thường ngày.'],
+          ['Chủ động', 'Đừng chờ hoàn cảnh thay đổi mới rà soát lại dòng tiền; hãy điều chỉnh ngay từ bước nhỏ hôm nay.'],
+          ['Thu hồi', 'Rà soát lại các khoản đăng ký, nợ nhỏ hoặc tài sản nhàn rỗi để sắp xếp dòng tiền gọn gàng hơn.'],
+          ['Hợp tác', 'Một người đồng hành đáng tin có thể mở rộng nguồn lực, miễn là quyền lợi được phân định công bằng.'],
+          ['Bình tĩnh', 'Đừng đưa ra quyết định tài chính quan trọng khi đang lo âu hoặc quá hưng phấn.'],
+          ['Bền vững', 'Chọn phương án chậm mà chắc thay vì đánh đổi sự an toàn lấy kết quả chớp nhoáng.'],
+          ['Học hỏi', 'Tìm hiểu thêm một kiến thức quản lý tài chính mới sẽ giúp bạn tự tin hơn trước mỗi lựa chọn.'],
+          ['Tự chủ', 'Độc lập tài chính bắt đầu từ việc không phụ thuộc vào một nguồn thu duy nhất.'],
+          ['Biết ơn', 'Trân trọng những gì mình đang sở hữu giúp tâm trí nhẹ nhõm và nhìn thấy nhiều cơ hội hơn.'],
+          ['Thanh lọc', 'Cắt giảm những khoản chi mang tính sĩ diện để dồn lực cho mục tiêu thực sự có ích.'],
+          ['Thương lượng', 'Đừng ngại trao đổi thẳng thắn về mức thù lao tương xứng với công sức bạn bỏ ra.'],
+          ['Thời điểm', 'Có lúc nên hành động quyết đoán, có lúc giữ tiền mặt chờ thời cơ rõ ràng mới là khôn ngoan.'],
+          ['Thịnh vượng', 'Sự giàu có đích thực là khi bạn có cả nguồn lực vật chất lẫn sự tự do trong tâm trí.']
+        ]
+      },
+      {
+        id: 'su-nghiep',
+        label: 'Sự nghiệp',
+        icon: '♛',
+        desc: 'Công việc · Mục tiêu · Cơ hội',
+        guide: 'Hãy tập trung suy nghĩ về công việc, dự án hoặc ngã rẽ sự nghiệp mà bạn muốn soi sáng…',
+        themes: [
+          ['Tập trung', 'Chọn một đầu việc quan trọng nhất hôm nay và hoàn thành trọn vẹn trước khi chuyển sang việc khác.'],
+          ['Mục tiêu', 'Chia kế hoạch lớn thành từng cột mốc nhỏ có thời hạn cụ thể để nhìn thấy tiến độ rõ ràng.'],
+          ['Giao tiếp', 'Trao đổi sớm khi thấy vướng mắc sẽ tiết kiệm rất nhiều thời gian sửa sai về sau.'],
+          ['Sáng tạo', 'Thử đặt câu hỏi theo hướng mới; giải pháp đột phá thường nằm ngoài lối mòn quen thuộc.'],
+          ['Bền bỉ', 'Giai đoạn hiện tại đòi hỏi sự lì lợm và đều đặn hơn là cảm hứng nhất thời.'],
+          ['Học hỏi', 'Một kỹ năng mới bạn rèn hôm nay có thể trở thành lợi thế quyết định ở chặng đường tới.'],
+          ['Quyết đoán', 'Thu thập đủ dữ kiện cần thiết rồi mạnh dạn chọn hướng đi, đừng để sự do dự làm lỡ nhịp.'],
+          ['Linh hoạt', 'Giữ vững đích đến nhưng sẵn sàng điều chỉnh cách làm khi hoàn cảnh xung quanh thay đổi.'],
+          ['Hợp tác', 'Lắng nghe điểm mạnh của đồng đội và phân chia vai trò rõ ràng sẽ giúp tập thể đi xa hơn.'],
+          ['Thời điểm', 'Chuẩn bị kỹ năng từ bây giờ để khi cơ hội xuất hiện, bạn có thể nắm bắt ngay lập tức.'],
+          ['Trách nhiệm', 'Làm tốt phần việc mình cam kết với thái độ chuyên nghiệp là cách xây dựng uy tín bền nhất.'],
+          ['Tầm nhìn', 'Đừng để những việc gấp vặt vãnh cuốn bạn đi quá xa khỏi định hướng dài hạn của bản thân.'],
+          ['Chuẩn bị', 'Kiểm tra kỹ chi tiết và phương án dự phòng trước buổi gặp hoặc bước ngoặt quan trọng.'],
+          ['Can đảm', 'Dám đề xuất ý tưởng hoặc nhận thử thách mới trong tầm kiểm soát sẽ mở ra cánh cửa thăng tiến.'],
+          ['Đổi mới', 'Nếu quy trình cũ không còn hiệu quả, đã đến lúc tinh gọn và sắp xếp lại cách làm việc.'],
+          ['Cân bằng', 'Hiệu suất cao cần đi cùng thời gian tái tạo; kiệt sức không giúp bạn đi nhanh hơn.'],
+          ['Ghi nhận', 'Hãy tự công nhận những bước tiến bạn đã đạt được thay vì chỉ nhìn vào danh sách việc còn thiếu.'],
+          ['Tin cậy', 'Lời nói đi đôi với kết quả thực tế sẽ giúp bạn trở thành chỗ dựa vững chắc trong công việc.'],
+          ['Bước nhỏ', 'Không cần hoàn hảo ngay lần đầu; bắt đầu triển khai bản nháp tốt hơn là mãi chờ đợi.'],
+          ['Phản hồi', 'Đón nhận góp ý với tâm thế cởi mở sẽ giúp bạn nhìn ra điểm mù mà tự mình khó thấy.'],
+          ['Vượt khó', 'Trở ngại trước mắt chính là bài kiểm tra giúp bạn nâng tầm năng lực xử lý vấn đề.'],
+          ['Kiên định', 'Đừng vội bỏ cuộc khi kết quả chưa đến ngay; mọi nền móng chắc chắn đều cần thời gian xây.'],
+          ['Sắp xếp', 'Dọn dẹp lại không gian làm việc và danh sách ưu tiên để đầu óc trở nên thông suốt hơn.'],
+          ['Chuyên tâm', 'Làm sâu một lĩnh vực thay vì ôm đồm quá nhiều hướng cùng lúc sẽ tạo ra khác biệt rõ rệt.'],
+          ['Thành tựu', 'Thành quả xứng đáng đang đến gần hơn bạn nghĩ; hãy giữ vững nhịp độ hiện tại.']
+        ]
+      },
+      {
+        id: 'suc-khoe',
+        label: 'Sức khỏe',
+        icon: '❀',
+        desc: 'Thân tâm · Nghỉ ngơi · Cân bằng',
+        guide: 'Hãy thả lỏng vai, hít một hơi sâu và thầm niệm về tình trạng thể chất hay tinh thần của bạn…',
+        themes: [
+          ['Hít thở', 'Dừng lại một phút, hít sâu bằng mũi và thở ra chậm rãi để làm dịu hệ thần kinh đang căng.'],
+          ['Nghỉ ngơi', 'Cơ thể không phải cỗ máy; cho phép mình ngủ đủ và nghỉ đúng giờ là điều cần thiết, không phải lười biếng.'],
+          ['Vận động', 'Chỉ cần 15–20 phút đi bộ hoặc giãn cơ nhẹ hôm nay cũng giúp khí huyết và tinh thần lưu thông.'],
+          ['Giấc ngủ', 'Giảm ánh sáng màn hình trước giờ ngủ để cơ thể thực sự bước vào trạng thái phục hồi sâu.'],
+          ['Dinh dưỡng', 'Ưu tiên bữa ăn ấm, tươi và nhai chậm rãi để lắng nghe tín hiệu no vừa đủ của cơ thể.'],
+          ['Thư giãn', 'Đặt xuống những lo âu chưa thể giải quyết ngay tối nay và dành thời gian cho một niềm vui tĩnh lặng.'],
+          ['Lắng nghe', 'Đừng bỏ qua những dấu hiệu mệt mỏi nhỏ lặp đi lặp lại; cơ thể đang nhắc bạn điều chỉnh nhịp sống.'],
+          ['Buông căng thẳng', 'Thả lỏng hàm, hạ vai xuống và tách mình khỏi nguồn tin tức gây áp lực trong vài giờ.'],
+          ['Nhịp điệu', 'Duy trì giờ ăn, giờ ngủ và giờ vận động ổn định sẽ giúp năng lượng của bạn bền bỉ hơn nhiều.'],
+          ['Ánh nắng', 'Ra ngoài hít thở không khí tự nhiên và đón ánh sáng ban mai để làm mới đồng hồ sinh học.'],
+          ['Tĩnh tâm', 'Sự bình ổn trong tâm trí là liều thuốc dịu êm nhất giúp thể chất hồi phục nhanh chóng.'],
+          ['Kiên nhẫn', 'Chăm sóc sức khỏe là hành trình lâu dài; đừng nóng vội đòi hỏi thay đổi chỉ sau vài ngày.'],
+          ['Thanh lọc', 'Uống đủ nước ấm và giảm bớt đồ ngọt hoặc chất kích thích để cơ thể nhẹ nhàng hơn.'],
+          ['Giới hạn', 'Biết từ chối bớt lịch trình dày đặc để bảo vệ sức bền và khoảng thở cho bản thân.'],
+          ['Hồi phục', 'Nếu bạn vừa trải qua giai đoạn quá tải, hãy ưu tiên phục hồi thay vì ép mình tăng tốc ngay.'],
+          ['Dịu nhẹ', 'Đối xử với cơ thể bằng sự tử tế, đừng khắt khe hay tự trách khi năng lượng hôm nay xuống thấp.'],
+          ['Chăm sóc', 'Nếu có dấu hiệu bất ổn kéo dài, đừng ngần ngại kiểm tra chuyên môn để an tâm sớm.'],
+          ['Cân bằng', 'Xen kẽ giữa giờ làm việc tập trung và những khoảng đứng dậy vươn vai ngắn mỗi giờ.'],
+          ['Hiện tại', 'Quay về cảm nhận nhịp tim và hơi thở ngay lúc này giúp xoa dịu những suy nghĩ rối bời.'],
+          ['Sức bền', 'Một thói quen nhỏ thực hiện mỗi ngày tốt hơn rất nhiều so với tập nặng rồi bỏ dở.'],
+          ['Chuyển động', 'Thay đổi tư thế, mở cửa sổ và thả lỏng lưng cổ sẽ giúp đầu óc tỉnh táo trở lại.'],
+          ['An yên', 'Tìm lại cảm giác an toàn qua một tách trà ấm, bản nhạc êm hoặc cuộc trò chuyện nhẹ nhàng.'],
+          ['Chủ động', 'Phòng ngừa và giữ nếp sinh hoạt điều độ luôn dễ dàng hơn việc khắc phục khi đã mệt mỏi.'],
+          ['Tái tạo', 'Một ngày cuối tuần ít lịch trình sẽ nạp lại nguồn sinh khí mà bạn đang thiếu hụt.'],
+          ['Sinh khí', 'Khi bạn biết chăm chút cho thân và tâm, sức sống tự nhiên sẽ dần quay trở lại rạng rỡ.']
+        ]
+      }
+    ];
+    const PREFIXES = [
+      'Thông điệp dành cho bạn hôm nay: ',
+      'Điều đáng suy ngẫm lúc này: ',
+      'Lời nhắc nhẹ nhàng: ',
+      'Một góc nhìn để mang theo: ',
+      'Bước nhỏ bạn có thể thử: '
+    ];
+
+    const DATA_BY_TOPIC = {};
+    let globalId = 1;
+    TOPICS.forEach(topic => {
+      const cards = [];
+      topic.themes.forEach(([theme, msg]) => {
+        PREFIXES.forEach((pre, pi) => {
+          const id = globalId++;
+          cards.push({
+            id,
+            topicId: topic.id,
+            topicLabel: topic.label,
+            theme,
+            title: `${theme} · ${String(pi + 1).padStart(2, '0')}`,
+            roman: String(id).padStart(3, '0'),
+            message: pre + msg
+          });
+        });
+      });
+      DATA_BY_TOPIC[topic.id] = cards;
+    });
+
+    /* --- HỆ THỐNG ÂM THANH (WEB AUDIO API) --- */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    // Tiếng sột soạt khi xào bài
+    function playShuffleSound(durationSec = 1.6) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const steps = 14;
+      for (let i = 0; i < steps; i++) {
+        const t = now + (i * durationSec) / steps;
+        const bufferSize = audioCtx.sampleRate * 0.045;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let j = 0; j < bufferSize; j++) {
+          data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1200 + Math.random() * 900;
+        filter.Q.value = 1.4;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(t);
+      }
+    }
+
+    // Tiếng "whoosh" ánh sáng quét ngang
+    function playBeamSweepSound(durationSec = 3.2) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + durationSec * 0.48);
+      osc.frequency.exponentialRampToValueAtTime(190, now + durationSec);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(800, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + durationSec * 0.45);
+      gain.gain.linearRampToValueAtTime(0.001, now + durationSec);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.1);
+    }
+
+    // Tiếng chuông vàng vang lên khi chọn lá bài
+    function playChimeSound(freq = 523.25) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      [1, 1.5, 2].forEach((mult, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq * mult, now);
+
+        const vol = idx === 0 ? 0.18 : 0.06;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8 - idx * 0.3);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 2);
+      });
+    }
+
+    // Tiếng lật lá bài mở thông điệp
+    function playRevealChord() {
+      if (!soundEnabled || !audioCtx) return;
+      const notes = [392.00, 493.88, 587.33, 783.99]; // Hợp âm G Major huyền bí ấm áp
+      notes.forEach((f, i) => {
+        setTimeout(() => playChimeSound(f), i * 90);
+      });
+    }
+
+    /* --- HỆ THỐNG BỤI VÀNG RƠI TRÊN CANVAS --- */
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let goldDust = [];
+    let dustBurstMode = false;
+
+    function resize() {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * d;
+      canvas.height = innerHeight * d;
+      canvas.style.width = innerWidth + 'px';
+      canvas.style.height = innerHeight + 'px';
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      stars = Array.from({ length: Math.min(90, Math.floor(innerWidth / 10)) }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 1.2 + 0.3,
+        p: Math.random() * 6.28,
+        a: Math.random() * 0.45 + 0.1
+      }));
+    }
+
+    function spawnGoldDust(count, fromCenter = false) {
+      for (let i = 0; i < count; i++) {
+        goldDust.push({
+          x: fromCenter ? innerWidth / 2 + (Math.random() - 0.5) * 180 : Math.random() * innerWidth,
+          y: fromCenter ? -10 - Math.random() * 120 : Math.random() * innerHeight * 0.4,
+          vx: (Math.random() - 0.5) * (fromCenter ? 1.8 : 0.6),
+          vy: 1.1 + Math.random() * 2.4,
+          r: 0.8 + Math.random() * 2.2,
+          alpha: 0.5 + Math.random() * 0.5,
+          life: 1,
+          decay: 0.004 + Math.random() * 0.008
+        });
+      }
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+      // Vẽ sao nền
+      for (const s of stars) {
+        s.p += 0.018;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(229, 189, 104, ${s.a * (0.65 + 0.35 * Math.sin(s.p))})`;
+        ctx.fill();
+      }
+
+      // Liên tục tạo bụi vàng rơi khi xào bài hoặc chọn bài
+      if (dustBurstMode) spawnGoldDust(5, true);
+
+      // Vẽ & cập nhật bụi vàng
+      for (let i = goldDust.length - 1; i >= 0; i--) {
+        const p = goldDust[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y > innerHeight + 20) {
+          goldDust.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 224, 130, ${p.alpha * p.life})`;
+        ctx.shadowColor = '#e5bd68';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(animateSky);
+    }
+    addEventListener('resize', resize);
+    resize();
+    animateSky();
+
+    /* --- LOGIC TRẢI BÀI --- */
+    const $ = id => document.getElementById(id);
+    const stage = $('stage'), cardsEl = $('cards'), deck = $('deck'), spotlight = $('spotlight'),
+          spotHalo = $('spot-halo'), statusEl = $('status'), drawBtn = $('draw'), againBtn = $('again'),
+          soundBtn = $('soundToggle'), resultEl = $('result'), backdropEl = $('result-backdrop'),
+          modalAgainBtn = $('modal-again'), modalCloseBtn = $('modal-close'),
+          topicPill = $('topic-pill'), topicBackdrop = $('topic-backdrop'),
+          topicModal = $('topic-modal'), topicGrid = $('topic-grid'), topicCloseBtn = $('topic-close'),
+          meditateEl = $('meditate'), meditateIcon = $('meditate-icon'),
+          meditateGuide = $('meditate-guide'), meditateFill = $('meditate-fill'),
+          meditateSkipBtn = $('meditate-skip');
+
+    let currentPicked = [], chosen = null, locked = false, canPick = false;
+    let selectedTopic = null;
+    let activeTimers = [], meditateRaf = null;
+
+    function scheduleTimer(fn, ms) {
+      const id = setTimeout(fn, ms);
+      activeTimers.push(id);
+      return id;
+    }
+
+    function clearTimers() {
+      activeTimers.forEach(clearTimeout);
+      activeTimers = [];
+      if (meditateRaf) {
+        cancelAnimationFrame(meditateRaf);
+        meditateRaf = null;
+      }
+    }
+
+    function shuffle(a) {
+      const b = [...a];
+      for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+      }
+      return b;
+    }
+
+    function pickFiveDistinctCards(topicId) {
+      const topicCards = DATA_BY_TOPIC[topicId] || [];
+      const byTheme = new Map();
+      topicCards.forEach(card => {
+        if (!byTheme.has(card.theme)) byTheme.set(card.theme, []);
+        byTheme.get(card.theme).push(card);
+      });
+      return shuffle([...byTheme.values()])
+        .slice(0, 5)
+        .map(group => group[Math.floor(Math.random() * group.length)]);
+    }
+
+    function renderTopicChoices() {
+      topicGrid.innerHTML = '';
+      TOPICS.forEach(topic => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'topic-choice';
+        btn.dataset.topicId = topic.id;
+        btn.innerHTML = `
+          <span class="topic-icon" aria-hidden="true">${topic.icon}</span>
+          <span class="topic-name">${topic.label}</span>
+          <span class="topic-desc">${topic.desc}</span>
+        `;
+        btn.addEventListener('click', () => handleTopicSelect(topic));
+        topicGrid.appendChild(btn);
+      });
+    }
+
+    function openTopicModal() {
+      if (locked) return;
+      resultEl.classList.remove('show');
+      backdropEl.classList.remove('show');
+      [...topicGrid.children].forEach(el => {
+        el.classList.toggle('active', selectedTopic && el.dataset.topicId === selectedTopic.id);
+      });
+      topicBackdrop.classList.add('show');
+      topicModal.classList.add('show');
+    }
+
+    function closeTopicModal() {
+      topicBackdrop.classList.remove('show');
+      topicModal.classList.remove('show');
+    }
+
+    function handleTopicSelect(topic) {
+      if (locked) return;
+      initAudio();
+      playChimeSound(523.25);
+      selectedTopic = topic;
+      topicPill.textContent = `${topic.icon} Chủ đề: ${topic.label}`;
+      topicPill.classList.add('show');
+      closeTopicModal();
+      startMeditateSequence();
+    }
+
+    function aimSpotlight(slot, burst = false) {
+      if (!slot) return;
+      const stageRect = stage.getBoundingClientRect();
+      const slotRect = slot.getBoundingClientRect();
+      const centerX = `${slotRect.left - stageRect.left + slotRect.width / 2}px`;
+      spotlight.style.left = centerX;
+      spotlight.classList.add('on');
+      spotlight.classList.toggle('burst', burst);
+      spotHalo.style.left = centerX;
+      spotHalo.classList.add('on');
+      spotHalo.classList.toggle('burst', burst);
+    }
+
+    function clearHover() {
+      cardsEl.classList.remove('has-hover');
+      [...cardsEl.children].forEach(s => s.classList.remove('hovered'));
+      if (canPick && chosen === null) {
+        spotlight.classList.remove('on', 'burst');
+        spotHalo.classList.remove('on', 'burst');
+      }
+    }
+
+    function hoverCard(slot) {
+      if (!canPick || chosen !== null) return;
+      cardsEl.classList.add('has-hover');
+      [...cardsEl.children].forEach(s => s.classList.toggle('hovered', s === slot));
+      aimSpotlight(slot, false);
+    }
+
+    function makeCard(card, index) {
+      const slot = document.createElement('button');
+      slot.type = 'button';
+      slot.className = 'slot';
+      slot.setAttribute('aria-label', `Lá bài ${index + 1}, đang úp`);
+      slot.innerHTML = `
+        <div class="inner">
+          <div class="face back">
+            <div class="back-mark">✦<small>${String(index + 1).padStart(2, '0')}</small></div>
+          </div>
+          <div class="face front">
+            <div class="num">${card.roman}</div>
+            <div class="symbol">${selectedTopic ? selectedTopic.icon : '✧'}</div>
+            <div class="name">${card.theme}</div>
+          </div>
+        </div>`;
+      slot.addEventListener('pointerenter', () => hoverCard(slot));
+      slot.addEventListener('focus', () => hoverCard(slot));
+      slot.addEventListener('blur', () => {
+        if (canPick && chosen === null && !cardsEl.matches(':hover')) clearHover();
+      });
+      slot.addEventListener('click', () => pickCard(index));
+      return slot;
+    }
+
+    function resetUI() {
+      clearTimers();
+      chosen = null;
+      locked = false;
+      canPick = false;
+      dustBurstMode = false;
+      resultEl.classList.remove('show');
+      backdropEl.classList.remove('show');
+      meditateEl.classList.remove('show');
+      meditateFill.style.width = '0%';
+      deck.classList.remove('shuffling', 'show');
+      cardsEl.classList.remove('has-hover');
+      cardsEl.innerHTML = '';
+      spotlight.classList.remove('on', 'burst');
+      spotlight.style.left = '50%';
+      spotHalo.classList.remove('on', 'burst');
+      spotHalo.style.left = '50%';
+      stage.classList.remove('charge');
+      againBtn.disabled = true;
+    }
+
+    function startMeditateSequence() {
+      if (!selectedTopic || locked) return;
+      resetUI();
+      locked = true;
+      drawBtn.disabled = true;
+
+      meditateIcon.textContent = selectedTopic.icon;
+      meditateGuide.textContent = selectedTopic.guide;
+      meditateEl.classList.add('show');
+      stage.classList.add('charge');
+      statusEl.textContent = `Đang thầm niệm về chủ đề ${selectedTopic.label}…`;
+      playChimeSound(392.00);
+
+      const durationMs = 3600;
+      const startTime = performance.now();
+      const tick = now => {
+        const pct = Math.min(100, ((now - startTime) / durationMs) * 100);
+        meditateFill.style.width = `${pct}%`;
+        if (pct < 100) {
+          meditateRaf = requestAnimationFrame(tick);
+        } else {
+          meditateRaf = null;
+          beginShuffleAndDeal();
+        }
+      };
+      meditateRaf = requestAnimationFrame(tick);
+    }
+
+    function beginShuffleAndDeal() {
+      if (!selectedTopic) return;
+      clearTimers();
+      meditateEl.classList.remove('show');
+
+      statusEl.textContent = `Đang xào bộ bài ${selectedTopic.label} trong ánh bụi vàng…`;
+      deck.classList.add('show', 'shuffling');
+      stage.classList.add('charge');
+      dustBurstMode = true;
+      playShuffleSound(1.6);
+
+      currentPicked = pickFiveDistinctCards(selectedTopic.id);
+
+      // Bước 1: Kết thúc xào bài, chia 5 lá úp ra sân khấu
+      scheduleTimer(() => {
+        deck.classList.remove('shuffling', 'show');
+        dustBurstMode = false;
+        cardsEl.innerHTML = '';
+
+        currentPicked.forEach((c, i) => {
+          const el = makeCard(c, i);
+          cardsEl.appendChild(el);
+          scheduleTimer(() => {
+            el.classList.add('dealt');
+            playChimeSound(330 + i * 55);
+          }, i * 110);
+        });
+
+        // Bước 2: Mở khóa cho người xem tự bấm chọn 1 trong 5 lá
+        scheduleTimer(() => {
+          canPick = true;
+          locked = false;
+          drawBtn.disabled = false;
+          againBtn.disabled = false;
+          [...cardsEl.children].forEach(s => s.classList.add('pickable'));
+          statusEl.textContent = 'Hãy lắng nghe trực giác và bấm chọn 1 trong 5 lá để bốc bài.';
+        }, 620);
+      }, 1700);
+    }
+
+    function pickCard(index) {
+      if (!canPick || chosen !== null) return;
+      initAudio();
+      canPick = false;
+      locked = true;
+      chosen = index;
+      drawBtn.disabled = true;
+      againBtn.disabled = true;
+      cardsEl.classList.remove('has-hover');
+
+      const slots = [...cardsEl.children];
+      const chosenSlot = slots[chosen];
+      aimSpotlight(chosenSlot, true);
+      dustBurstMode = true;
+      playBeamSweepSound(1.1);
+      playChimeSound(659.25);
+
+      slots.forEach((s, i) => {
+        s.classList.remove('pickable', 'hovered');
+        if (i === chosen) {
+          s.classList.add('selected', 'scan-hit');
+          s.setAttribute('aria-label', `Lá bài ${i + 1} bạn đã bốc`);
+        } else {
+          s.classList.add('dimmed');
+        }
+      });
+
+      statusEl.textContent = 'Bạn đã chọn một lá. Đang lật mở thông điệp…';
+
+      scheduleTimer(() => {
+        reveal();
+        dustBurstMode = false;
+        locked = false;
+        drawBtn.disabled = false;
+        againBtn.disabled = false;
+      }, 700);
+    }
+
+    function reveal() {
+      if (chosen === null) return;
+      const slot = cardsEl.children[chosen];
+      if (!slot || slot.classList.contains('revealed')) return;
+
+      slot.classList.add('revealed');
+      slot.querySelector('.inner').classList.add('flipped');
+      playRevealChord();
+      spawnGoldDust(55, true);
+
+      const card = currentPicked[chosen];
+      $('result-eyebrow').textContent = `✦ Thông điệp ${card.topicLabel} dành cho bạn ✦`;
+      $('result-title').textContent = `${card.theme} · ${card.roman}`;
+      $('result-message').textContent = card.message;
+
+      // Chờ lá bài xoay xong một nhịp rồi bật khung thông điệp nổi lên giữa màn hình
+      scheduleTimer(() => {
+        backdropEl.classList.add('show');
+        resultEl.classList.add('show');
+        statusEl.textContent = `Thông điệp ${card.topicLabel} dành cho bạn đã được mở.`;
+      }, 450);
+    }
+
+    cardsEl.addEventListener('pointerleave', () => {
+      if (canPick && chosen === null) clearHover();
+    });
+
+    meditateSkipBtn.addEventListener('click', () => {
+      if (!selectedTopic) return;
+      initAudio();
+      playChimeSound(493.88);
+      beginShuffleAndDeal();
+    });
+
+    drawBtn.addEventListener('click', () => {
+      initAudio();
+      openTopicModal();
+    });
+    againBtn.addEventListener('click', () => {
+      initAudio();
+      resetUI();
+      openTopicModal();
+    });
+    modalAgainBtn.addEventListener('click', () => {
+      initAudio();
+      resetUI();
+      openTopicModal();
+    });
+    topicCloseBtn.addEventListener('click', closeTopicModal);
+    topicBackdrop.addEventListener('click', closeTopicModal);
+    modalCloseBtn.addEventListener('click', () => {
+      resultEl.classList.remove('show');
+      backdropEl.classList.remove('show');
+    });
+    backdropEl.addEventListener('click', () => {
+      resultEl.classList.remove('show');
+      backdropEl.classList.remove('show');
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? '🔊 ÂM THANH: BẬT' : '🔇 ÂM THANH: TẮT';
+      if (soundEnabled) {
+        initAudio();
+        playChimeSound(523.25);
+      }
+    });
+
+    renderTopicChoices();
+    openTopicModal();
+  </script>
+</body>
+</html>
