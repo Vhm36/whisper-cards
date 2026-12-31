@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4b1018">
+<title>Tết Mùng 1 · Ảnh Kỷ Niệm Đầu Xuân</title>
+<style>
+:root{--red:#64151e;--red2:#310b11;--gold:#f5d47b;--cream:#fff2d2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0,#7b2a25 0,#260b10 52%,#090507 100%);overflow-x:hidden}
+body:before,body:after{content:"✦";position:fixed;color:#e9bf61;opacity:.2;font-size:180px;pointer-events:none;z-index:0}
+body:before{top:8%;left:3%}body:after{right:2%;bottom:4%}
+.wrap{position:relative;z-index:1;width:min(960px,100%);margin:auto;padding:28px 16px 48px}
+header{text-align:center}
+.kicker{font:11px Arial,sans-serif;letter-spacing:.32em;color:#e8c879}
+h1{font-size:clamp(27px,5vw,48px);letter-spacing:.08em;color:var(--gold);text-shadow:0 0 24px #e6b84c66;margin:12px 0}
+.subtitle{font-style:italic;color:#f5dfb5;margin:0 0 24px;font-size:clamp(16px,2.5vw,20px)}
+.panel{border:1px solid #d8ad5c77;border-radius:24px;padding:clamp(16px,3vw,28px);background:linear-gradient(145deg,#3a1519eF,#10090cf5);box-shadow:0 24px 70px #0009,inset 0 1px #fff2}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.btn,.upload-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 20px;border:1px solid #e5c16d;background:linear-gradient(135deg,#f5d987,#b47b29);color:#27120c;font:700 12px Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+.btn.secondary{background:#ffffff0b;color:#f7d98c;border-color:#c69a4e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{text-align:center;color:#dfc99e;font-size:15px;line-height:1.5;margin:14px auto 20px;max-width:650px}
+.preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.thumb{aspect-ratio:3/4;border:1px dashed #d5ae5d99;border-radius:12px;overflow:hidden;background:#1b0b0e;display:grid;place-items:center;color:#b99b68;font:12px Arial,sans-serif;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb span{position:absolute;left:6px;top:6px;background:#250a0dcc;color:#ffe5a1;border-radius:20px;padding:3px 7px;font-size:10px}
+.stage{height:clamp(330px,58vw,540px);position:relative;overflow:hidden;border:1px solid #d6ac5d66;border-radius:18px;background:radial-gradient(ellipse at 50% 85%,#8a3b28aa,transparent 55%),linear-gradient(180deg,#1b0b12,#0b0709);isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#e9b94d2b,transparent 55%);pointer-events:none}
+.stage-title{position:absolute;top:18px;left:0;right:0;text-align:center;color:#f7d77d;font:clamp(12px,2vw,16px) Arial,sans-serif;letter-spacing:.18em;z-index:2}
+.photo{position:absolute;left:50%;bottom:4%;width:clamp(105px,22vw,190px);aspect-ratio:3/4;padding:7px;border:2px solid #f3d17a;border-radius:13px;background:linear-gradient(135deg,#fff1c7,#b57a2b);box-shadow:0 0 24px #e8b94d88,0 16px 35px #000b;opacity:0;transform:translate(-50%,125%) rotate(0deg) scale(.72);z-index:3;will-change:transform,opacity}
+.photo img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
+.photo.rise{animation:riseIn 1.05s cubic-bezier(.18,.82,.24,1) forwards}
+.photo.exit{animation:dropOut .75s ease-in forwards}
+.photo:nth-of-type(1){margin-left:-32%}.photo:nth-of-type(2){margin-left:-16%}.photo:nth-of-type(3){margin-left:0}.photo:nth-of-type(4){margin-left:16%}.photo:nth-of-type(5){margin-left:32%}
+@keyframes riseIn{0%{opacity:0;transform:translate(-50%,125%) rotate(var(--tilt)) scale(.72)}65%{opacity:1;transform:translate(-50%,-13%) rotate(var(--tilt)) scale(1.06)}100%{opacity:1;transform:translate(-50%,0) rotate(var(--tilt)) scale(1)}}
+@keyframes dropOut{0%{opacity:1;transform:translate(-50%,0) rotate(var(--tilt)) scale(1)}100%{opacity:0;transform:translate(-50%,130%) rotate(calc(var(--tilt) * -1)) scale(.7)}}
+.spark{position:absolute;inset:0;pointer-events:none;z-index:4;background-image:radial-gradient(circle,#ffe7a2 1px,transparent 2px),radial-gradient(circle,#e8b84f 1px,transparent 2px);background-size:73px 89px,113px 127px;background-position:0 0,32px 46px;opacity:.25;animation:sparkle 3s ease-in-out infinite alternate}
+@keyframes sparkle{to{opacity:.75;filter:brightness(1.5)}}
+.greeting{text-align:center;min-height:48px;margin:16px 0 0;color:#ffdf8b;font-size:clamp(18px,3vw,24px);text-shadow:0 0 18px #e7b84c88}
+.status{text-align:center;color:#d9c49a;font:13px Arial,sans-serif;margin:12px 0 0}
+footer{text-align:center;color:#bba77c;font:12px Arial,sans-serif;margin-top:18px}
+a{color:#f5d47b}
+@media(max-width:520px){.preview{gap:5px}.thumb{border-radius:8px}.photo{width:clamp(72px,23vw,112px);padding:4px;border-radius:9px}.photo:nth-of-type(1){margin-left:-39%}.photo:nth-of-type(2){margin-left:-20%}.photo:nth-of-type(3){margin-left:0}.photo:nth-of-type(4){margin-left:20%}.photo:nth-of-type(5){margin-left:39%}.stage{height:390px}}
+@media(prefers-reduced-motion:reduce){.spark{animation:none}.photo.rise,.photo.exit{animation-duration:.01ms}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="kicker">✦ MÙNG 1 TẾT · KHAI XUÂN ĐÓN LỘC ✦</div><h1>ẢNH KỶ NIỆM ĐẦU XUÂN</h1><p class="subtitle">Năm tấm hình – năm khoảnh khắc – một vòng khởi đầu mới</p></header>
+<section class="panel">
+<p class="note">Chọn đúng 5 tấm ảnh của bạn. Ảnh sẽ lần lượt bay từ dưới lên, cùng xuất hiện trong khung Tết rồi tự động thu xuống và lặp lại liên tục.</p>
+<div class="controls">
+<label class="upload-label" for="photoInput">📷 TẢI 5 ẢNH LÊN</label>
+<input id="photoInput" type="file" accept="image/*" multiple>
+<button class="btn" id="startBtn" disabled>✦ BẮT ĐẦU XOAY VÒNG ✦</button>
+<button class="btn secondary" id="stopBtn" disabled>Ⅱ DỪNG</button>
+<button class="btn secondary" id="replayBtn" disabled>↻ PHÁT LẠI</button>
+</div>
+<div class="preview" id="preview" aria-label="Xem trước 5 ảnh"></div>
+<div class="stage" id="stage" aria-live="polite"><div class="stage-title">HAPPY LUNAR NEW YEAR · CHÚC MỪNG NĂM MỚI</div><div class="spark"></div></div>
+<div class="greeting" id="greeting">🌸 Chúc năm mới bình an, may mắn và ngập tràn niềm vui! 🌸</div>
+<div class="status" id="status">Chưa chọn ảnh · Ảnh chỉ được xử lý trên thiết bị của bạn.</div>
+</section>
+<footer><a href="./index.html">← Quay lại Whisper Cards</a> · Ảnh không được tải lên máy chủ.</footer>
+</main>
+<script>
+const input=document.getElementById('photoInput'),preview=document.getElementById('preview'),stage=document.getElementById('stage'),startBtn=document.getElementById('startBtn'),stopBtn=document.getElementById('stopBtn'),replayBtn=document.getElementById('replayBtn'),statusEl=document.getElementById('status'),greeting=document.getElementById('greeting');
+const greetings=['🌸 Chúc năm mới bình an, may mắn và ngập tràn niềm vui! 🌸','🧧 Chúc gia đình sum vầy, vạn sự hanh thông, phúc lộc đủ đầy!','✨ Chúc bạn giữ được nụ cười, gặp nhiều điều tốt đẹp và khởi đầu thật rực rỡ!','🌼 Chúc một năm mới nhiều sức khỏe, nhiều trải nghiệm đẹp và nhiều thành công!','🎆 Chúc mọi dự định tốt lành đều có cơ hội nở hoa trong năm mới!'];
+let files=[],urls=[],cards=[],cycleTimer=null,stepTimers=[],running=false;
+function clearTimers(){if(cycleTimer)clearTimeout(cycleTimer);cycleTimer=null;stepTimers.forEach(clearTimeout);stepTimers=[]}
+function releaseUrls(){urls.forEach(URL.revokeObjectURL);urls=[]}
+function makeCards(){stage.querySelectorAll('.photo').forEach(el=>el.remove());cards=files.map((file,i)=>{const el=document.createElement('div');el.className='photo';el.style.setProperty('--tilt',[-7,-3,0,3,7][i]+'deg');const img=document.createElement('img');img.src=urls[i];img.alt='Ảnh kỷ niệm '+(i+1);el.appendChild(img);stage.appendChild(el);return el})}
+function renderPreview(){preview.innerHTML='';for(let i=0;i<5;i++){const box=document.createElement('div');box.className='thumb';if(files[i]){const img=document.createElement('img');img.src=urls[i];img.alt='Xem trước ảnh '+(i+1);box.appendChild(img);const tag=document.createElement('span');tag.textContent=(i+1)+'/5';box.appendChild(tag)}else box.textContent='Ảnh '+(i+1);preview.appendChild(box)}startBtn.disabled=files.length!==5;replayBtn.disabled=files.length!==5}
+input.addEventListener('change',()=>{stopShow();releaseUrls();files=Array.from(input.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,5);urls=files.map(f=>URL.createObjectURL(f));renderPreview();statusEl.textContent=files.length===5?'Đã chọn đủ 5 ảnh. Nhấn Bắt đầu để trình chiếu.': 'Đã chọn '+files.length+'/5 ảnh. Vui lòng chọn đủ 5 ảnh.';});
+function runCycle(){if(!running)return;cards.forEach(el=>{el.classList.remove('rise','exit');el.style.opacity='0'});cards.forEach((el,i)=>{stepTimers.push(setTimeout(()=>{if(!running)return;el.classList.remove('exit');el.classList.add('rise')},i*720))});stepTimers.push(setTimeout(()=>{if(!running)return;greeting.textContent=greetings[Math.floor(Math.random()*greetings.length)];cards.forEach(el=>{el.classList.remove('rise');el.classList.add('exit')})},6100));cycleTimer=setTimeout(runCycle,7900)}
+function startShow(){if(files.length!==5)return;stopShow();makeCards();running=true;startBtn.disabled=true;stopBtn.disabled=false;replayBtn.disabled=false;statusEl.textContent='Đang trình chiếu tự động · Vòng lặp sẽ tiếp tục cho đến khi bạn dừng.';runCycle()}
+function stopShow(){running=false;clearTimers();cards.forEach(el=>{el.classList.remove('rise','exit');el.style.opacity='0'});stopBtn.disabled=true;startBtn.disabled=files.length!==5;if(files.length===5)statusEl.textContent='Đã dừng trình chiếu. Bạn có thể phát lại bất cứ lúc nào.'}
+startBtn.addEventListener('click',startShow);replayBtn.addEventListener('click',startShow);stopBtn.addEventListener('click',stopShow);
+renderPreview();
+window.addEventListener('beforeunload',releaseUrls);
+</script>
+</body>
+</html>
